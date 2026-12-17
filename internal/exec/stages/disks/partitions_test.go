@@ -54,6 +54,11 @@ func TestPartitionDevPath(t *testing.T) {
 		{"/dev/mmcblk0", "", "p", 2, "/dev/mmcblk0p2"},
 		{"/dev/dm-0", "mpath0", "p", 1, "/dev/disk/by-id/dm-name-mpath0p1"},
 		{"/dev/dm-0", "mpath0", "p", 5, "/dev/disk/by-id/dm-name-mpath0p5"},
+		// On RHEL, kpartx only inserts a "p" delimiter when the map name
+		// ends with a digit, e.g. for a WWID-named multipath map.
+		{"/dev/dm-0", "0xf25c0ed0c4e9db23", "", 4, "/dev/disk/by-id/dm-name-0xf25c0ed0c4e9db23p4"},
+		{"/dev/dm-0", "0xf25c0ed0c4e9db2d", "", 4, "/dev/disk/by-id/dm-name-0xf25c0ed0c4e9db2d4"},
+		{"/dev/dm-0", "mpatha", "", 4, "/dev/disk/by-id/dm-name-mpatha4"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.out, func(t *testing.T) {
